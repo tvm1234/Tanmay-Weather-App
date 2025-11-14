@@ -1,8 +1,4 @@
-// script.js — autocomplete + weather, with 24-hour sliding window hourly view
-// When a search is performed, hourly list shows 24 hours starting from the current
-// local hour at the searched city's timezone (e.g. search at 18:30 -> starts at 18:00).
 
-// --- DOM ---
 const searchInput = document.getElementById('search-input');
 const suggestionsEl = document.getElementById('suggestions');
 const searchBtn = document.getElementById('search-btn');
@@ -68,10 +64,10 @@ document.querySelectorAll('input[name="temp-unit"], input[name="wind-unit"], inp
   el.addEventListener('change', () => renderAllFromCache());
 });
 
-// --- autocomplete implementation ---
-let suggestToken = 0;   // cancelation token for race conditions
-let activeIndex = -1;   // keyboard highlighted index
-let currentSuggestions = []; // array of suggestions
+// place suggestion
+let suggestToken = 0;   
+let activeIndex = -1;   
+let currentSuggestions = []; 
 
 function debounce(fn, wait){
   let t;
@@ -104,13 +100,13 @@ async function fetchSuggestions(q, token){
 
 const debouncedSuggest = debounce(async function(){
   const q = searchInput.value.trim();
-  // typing clears selectedSuggestion because the user is editing
+  
   selectedSuggestion = null;
   if (!q) { hideSuggestions(); return; }
-  suggestToken++; // bump token to invalidate previous requests
+  suggestToken++; 
   const token = suggestToken;
   const list = await fetchSuggestions(q, token);
-  if (token !== suggestToken) return; // stale
+  if (token !== suggestToken) return; // 
   currentSuggestions = list;
   activeIndex = -1;
   renderSuggestions(list);
@@ -134,7 +130,7 @@ function renderSuggestions(list){
   suggestionsEl.classList.remove('hidden');
 }
 
-// utility to escape HTML (prevent XSS if API contains odd text)
+
 function escapeHtml(str){ return String(str||'').replace(/[&<>"']/g, (m)=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 
 function hideSuggestions(){ suggestionsEl.classList.add('hidden'); suggestionsEl.innerHTML=''; currentSuggestions=[]; activeIndex=-1; }
@@ -151,10 +147,10 @@ function setActiveIndex(idx){
 function selectSuggestion(i){
   if (!currentSuggestions[i]) return;
   const s = currentSuggestions[i];
-  // set the input to a friendly display string
+  
   const display = s.name + (s.admin1 ? ', ' + s.admin1 : '') + (s.country ? ', ' + s.country : '');
   searchInput.value = display;
-  // store the selected suggestion so hitting Search uses it
+  
   selectedSuggestion = s;
   hideSuggestions();
   // run search using the chosen coordinates and timezone directly (faster & accurate)
@@ -174,15 +170,15 @@ searchInput.addEventListener('keydown', (e) => {
     e.preventDefault();
     setActiveIndex((activeIndex - 1 + items.length) % items.length);
   } else if (e.key === 'Enter') {
-    // If suggestion list is visible...
+    
     if (!suggestionsEl.classList.contains('hidden') && currentSuggestions.length > 0) {
       e.preventDefault();
-      // If an item is highlighted, choose it. Otherwise choose the first suggestion.
+      
       const indexToSelect = (activeIndex >= 0) ? activeIndex : 0;
       selectSuggestion(indexToSelect);
       return;
     }
-    // no suggestions showing — just run search
+    
     e.preventDefault();
     onSearch({open24hrWindow:true});
   } else if (e.key === 'Escape') {
@@ -190,7 +186,7 @@ searchInput.addEventListener('keydown', (e) => {
   }
 });
 
-// show suggestions on input (debounced)
+// show suggestions on input 
 searchInput.addEventListener('input', () => {
   debouncedSuggest();
 });
@@ -200,33 +196,33 @@ document.addEventListener('click', (e) => {
   if (!e.target.closest('.search-wrap')) hideSuggestions();
 });
 
-// clicking search button runs normal search (geocoding+weather)
-// also hide suggestions and prefer selectedSuggestion or top suggestion
+// clicking search button runs search 
+
 searchBtn.addEventListener('click', () => {
-  // If suggestions visible but user didn't click, try to use first suggestion
+  // If suggestions are visible but user didn't click, it uses the first suggestion
   if (!suggestionsEl.classList.contains('hidden') && currentSuggestions.length > 0 && !selectedSuggestion) {
-    // mark and use the first suggestion
+    
     selectedSuggestion = currentSuggestions[0];
   }
   hideSuggestions();
   onSearch({open24hrWindow:true});
 });
 
-// --- main search & weather logic (with selectedSuggestion check) ---
+// main search & weather logic 
 async function onSearch(options = {open24hrWindow:false}){
   const q = searchInput.value.trim();
   if (!q) { alert('Please enter a city or place name'); return; }
 
   // If user previously clicked a suggestion and the input matches that suggestion display, use it
   if (selectedSuggestion) {
-    // build display string same as selectSuggestion() did
+    
     const display = selectedSuggestion.name + (selectedSuggestion.admin1 ? ', ' + selectedSuggestion.admin1 : '') + (selectedSuggestion.country ? ', ' + selectedSuggestion.country : '');
     if (display.toLowerCase() === q.toLowerCase() || q.toLowerCase().startsWith(selectedSuggestion.name.toLowerCase())) {
-      // use stored coords/timezone and avoid geocoding
+     
       performSearchWithCoords(selectedSuggestion.latitude, selectedSuggestion.longitude, selectedSuggestion.timezone, selectedSuggestion.name, selectedSuggestion.country, options);
       return;
     } else {
-      // user edited the input after selection — drop the saved suggestion
+      
       selectedSuggestion = null;
     }
   }
@@ -253,11 +249,7 @@ async function onSearch(options = {open24hrWindow:false}){
   }
 }
 
-/**
- * performSearchWithCoords(lat, lon, timezone, placeName, country, options)
- * options.open24hrWindow (boolean) -> if true, after fetching weather the UI will show a 24-hour sliding window
- *    starting from the current local hour at the city's timezone. When false, default daily/hourly behavior.
- */
+
 async function performSearchWithCoords(lat, lon, timezone, placeName, country, options = {open24hrWindow:false}){
   lastTimezone = timezone || 'UTC';
   locationEl.textContent = `${placeName}${country ? ', ' + country : ''}`;
@@ -276,9 +268,9 @@ async function performSearchWithCoords(lat, lon, timezone, placeName, country, o
     lastFetch = weather;
 
     if (options.open24hrWindow) {
-      // compute the appropriate start index (nearest past hour in city's timezone)
+      
       initialHourlyStartIndex = computeStartIndexForNowInTimezone(lastFetch.hourly.times, lastTimezone);
-      // render day select & daily pills as usual, but render hourly 24-hour window
+      
       renderDaySelectAndDaily();
       renderHourly24FromIndex(initialHourlyStartIndex);
     } else {
@@ -291,11 +283,9 @@ async function performSearchWithCoords(lat, lon, timezone, placeName, country, o
   }
 }
 
-// --- helpers to compute timezone-local "now" hour and find matching index ---
-// returns index in hourly.times for the hour to start (floor to current hour in timezone)
+
 function computeStartIndexForNowInTimezone(hourlyTimesArray, tz) {
-  // Build a localized ISO-like string for now in that timezone reliably
-  // Use formatToParts to get numeric components
+  
   const now = new Date();
   try {
     const parts = new Intl.DateTimeFormat('en-GB', {
@@ -305,11 +295,11 @@ function computeStartIndexForNowInTimezone(hourlyTimesArray, tz) {
       hour12: false
     }).formatToParts(now);
 
-    // collect parts
+    
     const map = {};
     parts.forEach(p => { if (p.type !== 'literal') map[p.type] = p.value; });
     const y = map.year, m = map.month, d = map.day, h = map.hour;
-    // Create the target string yyyy-mm-ddThh:00:00 (hours already 2-digit)
+    
     const targetPrefix = `${y}-${m}-${d}T${h.padStart(2,'0')}:00`;
     // find exact match first
     for (let i = 0; i < hourlyTimesArray.length; i++) {
@@ -428,8 +418,7 @@ function renderHourly24FromIndex(startIndex) {
   }
 }
 
-// --- previous "per-day" behavior retained for manual day selection ---
-// Render everything (day select, daily pills, hourly for selected day)
+
 function renderAllFromCache(){
   if (!lastFetch || !lastFetch.hourly) return;
   // reuse renderDaySelectAndDaily
@@ -544,7 +533,6 @@ async function fetchWeather(lat, lon, timezone='UTC'){
   };
 }
 
-// --- initial demo load (optional) ---
 (async function initial(){
   searchInput.value = 'Mumbai';
   try { await onSearch({open24hrWindow:true}); } catch(e){ /* ignore */ }
