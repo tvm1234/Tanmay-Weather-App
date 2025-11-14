@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Weather Now — Demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div class="brand">
+        <div class="logo-ball"></div>
+        <span class="brand-name">Tanmay's Weather App</span>
+      </div>
+
+      <div class="units-top">
+        <button id="units-btn" class="units-btn">Metric ▾</button>
+        <div id="units-panel" class="units-panel hidden">
+          <div class="u-row">
+            <div class="u-title">Temperature</div>
+            <label><input type="radio" name="temp-unit" value="C" checked> Celsius (°C)</label>
+            <label><input type="radio" name="temp-unit" value="F"> Fahrenheit (°F)</label>
+          </div>
+
+          <div class="u-row">
+            <div class="u-title">Wind Speed</div>
+            <label><input type="radio" name="wind-unit" value="kmh" checked> km/h</label>
+            <label><input type="radio" name="wind-unit" value="mph"> mph</label>
+          </div>
+
+          <div class="u-row">
+            <div class="u-title">Precipitation</div>
+            <label><input type="radio" name="prec-unit" value="mm" checked> Millimeters (mm)</label>
+            <label><input type="radio" name="prec-unit" value="in"> Inches (in)</label>
+          </div>
+
+          <div class="units-actions">
+            <button id="units-close" class="small">Done</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <h1 class="hero">Fetching today's climate status...</h1>
+
+      <div class="search-row">
+        <div class="search-wrap">
+          <input id="search-input" class="search-input" placeholder="Search for a place..." autocomplete="off" aria-autocomplete="list" />
+          <ul id="suggestions" class="suggestions hidden" role="listbox" aria-label="Search suggestions"></ul>
+        </div>
+        <button id="search-btn" class="search-btn">Search</button>
+      </div>
+
+      <section class="layout">
+        <div class="left-col">
+          <div class="big-card">
+            <div class="left-card-text">
+              <div id="location" class="loc">—</div>
+              <div id="date" class="date">—</div>
+            </div>
+            <div class="right-card-temp">
+              <div id="icon" class="ic">☀️</div>
+              <div id="temp" class="big-temp">—°</div>
+            </div>
+          </div>
+
+          <div class="small-metrics">
+            <div class="m">Feels Like<br><span id="feels">—°</span></div>
+            <div class="m">Humidity<br><span id="humidity">—</span></div>
+            <div class="m">Wind<br><span id="wind">—</span></div>
+            <div class="m">Precipitation<br><span id="precip">— mm</span></div>
+          </div>
+
+          <h3 class="section-title">Daily forecast</h3>
+          <div id="daily" class="daily-row"></div>
+        </div>
+
+        <aside class="right-col">
+          <div class="hourly-card">
+            <div class="hourly-head">
+              <h4>Hourly forecast</h4>
+              <select id="day-select" class="day-select"></select>
+            </div>
+            <div id="hourly" class="hourly-list"></div>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <footer class="footer"></footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
